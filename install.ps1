@@ -45,8 +45,9 @@ function Stop-IfVenvInUse([string] $Directory, [string] $Detail = '') {
 
 # Build the virtual environment from scratch by running $Build. Upgrading in
 # place keeps packages that nothing depends on any more, at whatever version
-# they had. The old environment is moved aside first, which Windows refuses
-# while a server is running from it, and is put back if the build fails.
+# they had. The old environment is moved aside first and put back if the build
+# fails. Windows allows that move even while a server runs from it but then
+# cannot delete the old files, so a running server stops the update instead.
 function Update-Venv([string] $Directory, [scriptblock] $Build) {
     $old = "$Directory.old"
     if (Test-Path -LiteralPath $old) {
