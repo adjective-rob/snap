@@ -234,3 +234,11 @@ html, body {
   color: rgba(255, 255, 255, 0.3);
   font-weight: 400;
 }
+
+/* Swatch colors live here, not in style attributes: the CSP forbids those. */
+.color-btn[data-color="#FF3B30"] { background: #FF3B30; }
+.color-btn[data-color="#007AFF"] { background: #007AFF; }
+.color-btn[data-color="#34C759"] { background: #34C759; }
+.color-btn[data-color="#FFCC00"] { background: #FFCC00; }
+.color-btn[data-color="#FFFFFF"] { background: #FFFFFF; }
+.color-btn[data-color="#000000"] { background: #000000; }

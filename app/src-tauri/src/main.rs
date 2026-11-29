@@ -53,10 +53,7 @@ fn is_process_running(pid: u32) -> bool {
 }
 
 fn try_acquire_single_instance() -> Result<SingleInstanceGuard, String> {
-    let home = dirs::home_dir().ok_or("Could not determine home directory")?;
-    let snap_dir = home.join(".snap");
-    fs::create_dir_all(&snap_dir).map_err(|e| format!("Failed to create ~/.snap: {}", e))?;
-
+    let snap_dir = snap_lib::snap_dir()?;
     let lock_path = snap_dir.join("snap-tray.lock");
 
     loop {
@@ -136,7 +133,6 @@ fn run_overlay_mode() {
     snap_lib::start_precapture();
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_shell::init())
         .invoke_handler(snap_lib::invoke_handler())
         .setup(|app| {
             let handle = app.handle().clone();
@@ -221,7 +217,6 @@ fn run_tray_mode() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_shell::init())
         .invoke_handler(snap_lib::invoke_handler())
         .on_window_event(|window, event| {
             // The frontend normally clears OVERLAY_ACTIVE via mark_overlay_closed,
