@@ -22,12 +22,12 @@ LOG_FILE = Path.home() / ".snap" / "snap.log"
 def _log(msg: str):
     """Append a log line. Rotates at 1MB."""
     try:
-        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        LOG_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         # Rotate if over 1MB
         if LOG_FILE.exists() and LOG_FILE.stat().st_size > 1_000_000:
             backup = LOG_FILE.with_suffix(".log.old")
             LOG_FILE.rename(backup)
-        with open(LOG_FILE, "a") as f:
+        with open(LOG_FILE, "a", opener=lambda p, flags: os.open(p, flags, 0o600)) as f:
             ts = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())
             f.write(f"[{ts}] [mcp] {msg}\n")
     except Exception:
@@ -182,7 +182,7 @@ def _get_last_read() -> float:
 def _mark_read():
     """Update the last-read timestamp to now."""
     try:
-        STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        STATE_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         STATE_FILE.write_text(str(time.time()))
     except OSError:
         pass

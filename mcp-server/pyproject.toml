@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "MCP server for screen annotation inbox. Feeds annotated screenshots to Claude Code."
 requires-python = ">=3.11"
 license = {text = "MIT"}
-dependencies = ["fastmcp>=2.0.0"]
+dependencies = ["fastmcp>=4.1.2"]
 
 [project.scripts]
 snap = "server:main"
