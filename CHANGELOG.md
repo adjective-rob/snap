@@ -4,6 +4,8 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [0.2.0-rc.2] - 2026-11-29
+
 ### Security
 
 - `setup-mcp.sh` no longer pastes client configs into Python source, where a crafted value could run as code. Invalid configs are reported and left unchanged, and files are replaced atomically.
@@ -39,6 +41,7 @@ Prerelease. See the [release notes](https://github.com/adjective-rob/snap/releas
 
 First release. See the [release notes](https://github.com/adjective-rob/snap/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/adjective-rob/snap/compare/v0.2.0-rc.1...main
+[Unreleased]: https://github.com/adjective-rob/snap/compare/v0.2.0-rc.2...main
+[0.2.0-rc.2]: https://github.com/adjective-rob/snap/compare/v0.2.0-rc.1...v0.2.0-rc.2
 [0.2.0-rc.1]: https://github.com/adjective-rob/snap/compare/v0.1.0...v0.2.0-rc.1
 [0.1.0]: https://github.com/adjective-rob/snap/releases/tag/v0.1.0
