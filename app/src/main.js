@@ -559,6 +559,9 @@ canvas.addEventListener("mousedown", (e) => {
   }
 
   if (currentTool === "text") {
+    // The default mousedown action would move focus off the field again,
+    // leaving it open but deaf to the keyboard (seen on WebKitGTK).
+    e.preventDefault();
     showTextInput(x, y);
     return;
   }
