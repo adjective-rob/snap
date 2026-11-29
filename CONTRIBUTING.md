@@ -21,7 +21,7 @@ Build the app with `make build` or `npx tauri build`, never bare `cargo build`: 
 node --test app/src/export-scale.test.mjs                      # coordinate math
 (cd mcp-server && .venv/bin/python -m unittest discover -s tests)  # MCP server, setup-mcp.sh
 (cd app/src-tauri && cargo test --locked)                      # file handling
-pwsh -File tests/install-windows.ps1                           # Windows installer (PowerShell 7+)
+pwsh -File tests/install-windows.ps1                           # Windows installer (on Windows)
 tests/e2e/run.sh app/src-tauri/target/release/snap             # end to end (Docker)
 ```
 

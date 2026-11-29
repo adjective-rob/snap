@@ -99,10 +99,14 @@ fn main() {
     #[cfg(target_os = "windows")]
     let use_overlay = args.contains(&"--overlay-mode".to_string());
 
+    // Expanded once: macOS debug builds embed Info.plist here, and a second
+    // expansion fails with a duplicate symbol.
+    let context = tauri::generate_context!();
+
     if use_overlay {
-        run_overlay_mode();
+        run_overlay_mode(context);
     } else {
-        run_tray_mode();
+        run_tray_mode(context);
     }
 }
 
@@ -127,7 +131,7 @@ fn monitor_logical_size(m: &tauri::Monitor) -> (f64, f64) {
 /// windows so that tray mode can build the overlay on demand. The frontend
 /// shows the window and switches it to fullscreen once the capture is loaded,
 /// so it starts hidden. The app exits when the frontend destroys the window.
-fn run_overlay_mode() {
+fn run_overlay_mode(context: tauri::Context) {
     snap_lib::log_event("snap starting (overlay mode)");
     // Grab the screen now, in parallel with GTK/webview start-up.
     snap_lib::start_precapture();
@@ -188,11 +192,11 @@ fn run_overlay_mode() {
             snap_lib::log_event("overlay mode ready");
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running snap");
 }
 
-fn run_tray_mode() {
+fn run_tray_mode(context: tauri::Context) {
     use std::sync::atomic::Ordering;
     use tauri::{
         image::Image,
@@ -400,7 +404,7 @@ fn run_tray_mode() {
 
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("failed to build app")
         .run(|_app, event| {
             // keep alive if no windows
