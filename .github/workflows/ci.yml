@@ -1,0 +1,96 @@
+name: CI
+
+# Runs on every pull request and on main. Read-only token, no secrets. Third
+# party actions are pinned to commits; Dependabot keeps the pins current.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: lts/*
+      - name: Frontend
+        run: node --test app/src/export-scale.test.mjs
+      - name: MCP server and setup script
+        working-directory: mcp-server
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q -e .
+          .venv/bin/python -m unittest discover -s tests
+      - name: Shell scripts parse
+        run: for f in *.sh tests/e2e/*.sh; do bash -n "$f"; done
+      - name: Windows installer config merging
+        shell: pwsh
+        run: ./tests/install-windows.ps1
+
+  # Same distro and commands as the release build, so a green run here means
+  # the release build works too.
+  linux:
+    name: Linux build and end-to-end
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libwebkit2gtk-4.1-dev build-essential \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: app/src-tauri
+          key: linux-x86_64
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: lts/*
+      - run: npm ci
+        working-directory: app
+      # Fails here if the tauri crate and @tauri-apps/api drift apart.
+      - run: npx tauri build --no-bundle
+        working-directory: app
+      - run: git diff --exit-code -- app/src-tauri/Cargo.lock
+      - run: cargo test --locked
+        working-directory: app/src-tauri
+      - run: tests/e2e/run.sh app/src-tauri/target/release/snap
+
+  # No display to drive here, but the platform-specific code must compile and
+  # its unit tests must pass.
+  compile:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: app/src-tauri
+      - run: cargo test --locked
+        working-directory: app/src-tauri
