@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # Tauri's CLI refuses to build when the tauri crate and @tauri-apps/api are on
+  # different minor versions, and Dependabot cannot bump both in one PR. Update
+  # them together by hand: see CONTRIBUTING.md.
+  - package-ecosystem: cargo
+    directory: /app/src-tauri
+    schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "tauri*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    groups:
+      rust: { patterns: ["*"] }
+  - package-ecosystem: npm
+    directory: /app
+    schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "@tauri-apps/*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+  - package-ecosystem: pip
+    directory: /mcp-server
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
