@@ -16,6 +16,8 @@ A two-component system: a Tauri 2.x desktop app (Rust + vanilla JS) for screen a
 - Window context uses `xdotool` on X11. Returns None on Wayland.
 - Annotations stored as PNG + sidecar JSON pairs in `~/.snap/inbox/`.
 - MCP server is read-only. It never writes annotations, only reads and deletes.
+- The overlay has a strict CSP and minimal Tauri permissions: no inline styles or scripts, and a new window/event API call in `main.js` needs its permission in `capabilities/default.json`.
+- The `tauri` crate and `@tauri-apps/api` must be on the same minor version; update both lockfiles together (see CONTRIBUTING.md).
 - On Wayland: app runs in single-shot overlay mode, triggered by GNOME custom keybinding via `snap-trigger.sh`.
 - On X11: app runs as a persistent tray app with built-in global hotkey via Tauri's global-shortcut plugin.
 
@@ -41,6 +43,8 @@ npx tauri build     # Rebuild Tauri app only (must use this, not cargo build alo
 ```bash
 node --test app/src/export-scale.test.mjs
 cd mcp-server && .venv/bin/python -m unittest discover -s tests
+(cd app/src-tauri && cargo test --locked)
+tests/e2e/run.sh app/src-tauri/target/release/snap   # drives the real app in Docker (X11 + Wayland)
 pwsh -File tests/install-windows.ps1   # install.ps1 config merging (needs PowerShell 7+)
 ```
 
