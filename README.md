@@ -30,7 +30,7 @@ irm https://raw.githubusercontent.com/adjective-rob/snap/main/install.ps1 | iex
 
 Then press `Ctrl+Shift+S`, draw, hit Enter, and tell your agent: *"check my latest snap annotation"*. Details in [Quick Start](#quick-start).
 
-macOS and Windows testers are needed for the next release: see [Platform Status](#platform-status).
+Linux is supported; macOS and Windows are best effort, and testers are welcome: see [Platform Status](#platform-status).
 
 ---
 
@@ -353,13 +353,20 @@ The full list, and what still needs checking by hand, is in [CONTRIBUTING.md](CO
 
 ### Platform Status
 
-The next release, v0.2.0, is being tested as the prerelease [v0.2.0-rc.2](https://github.com/adjective-rob/snap/releases/tag/v0.2.0-rc.2). CI drives the real app only on Linux, so **macOS and Windows need hand-testing by people who use them**. The installers stay on the last stable release, v0.1.0.
+Platforms come in two tiers:
 
-| Platform | Tested in CI | Needs testing by hand |
-|----------|--------------|-----------------------|
-| Linux | Build, unit tests, and the real app end to end on X11 and on Wayland (sway, with a stubbed portal) | GNOME's real portal and its permission prompt, HiDPI, multiple monitors |
-| macOS | Build (Apple silicon and Intel) and unit tests | **The app itself**, especially window context: [checklist (#24)](https://github.com/adjective-rob/snap/issues/24) |
-| Windows | Installer build, unit tests, and `install.ps1`'s config merging and environment rebuild | **The app itself**, its installer, and `install.ps1` end to end: [checklist (#25)](https://github.com/adjective-rob/snap/issues/25) |
+- **Supported:** CI drives the real app end to end, and those tests must pass before a change is merged.
+- **Best effort:** CI builds the app and runs its unit tests, and those must pass too, but nothing automated opens the app. Releases do not wait for a hand test, so a release may have problems there that nobody has seen yet. Reports and fixes are welcome.
+
+| Platform | Tier | Tested in CI | Needs testing by hand |
+|----------|------|--------------|-----------------------|
+| Linux | Supported | Build, unit tests, and the real app end to end on X11 and on Wayland (sway, with a stubbed portal) | GNOME's real portal and its permission prompt, HiDPI, multiple monitors |
+| macOS | Best effort | Build (Apple silicon and Intel) and unit tests | **The app itself**, especially window context: [checklist (#24)](https://github.com/adjective-rob/snap/issues/24) |
+| Windows | Best effort | Installer build, unit tests, and `install.ps1`'s config merging and environment rebuild | **The app itself**, its installer, and `install.ps1` end to end: [checklist (#25)](https://github.com/adjective-rob/snap/issues/25) |
+
+Both checklists were written for v0.2.0-rc.2, which has the same code as v0.2.0.
+
+Known issue on Linux (X11): Snap occasionally crashes while the overlay is closing ([#27](https://github.com/adjective-rob/snap/issues/27)).
 
 ### Platform Support
 

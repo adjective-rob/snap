@@ -67,4 +67,4 @@ Conventions (naming, paths, logging) are in [CLAUDE.md](CLAUDE.md). Contribution
 1. Run the Release workflow manually on `main`. It builds every platform and publishes nothing.
 2. Move *Unreleased* in `CHANGELOG.md` under the new version and update the version in `tauri.conf.json`, `Cargo.toml`, `package.json` and `pyproject.toml`.
 3. Push a `vX.Y.Z-rc.N` tag. It publishes a prerelease, which the installers ignore.
-4. Try the prerelease on each platform, then push `vX.Y.Z`.
+4. Try the prerelease on Linux, and ask for hand tests on macOS and Windows. Those are best effort (see [Platform Status](README.md#platform-status)), so a release does not wait for them, but a problem someone reports is fixed or listed as a known issue first. Then push `vX.Y.Z`.

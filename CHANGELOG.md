@@ -4,6 +4,20 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
+The code is the same as 0.2.0-rc.2. Upgrading from 0.1.0 brings everything under 0.2.0-rc.2 and 0.2.0-rc.1 below, including their security fixes.
+
+macOS and Windows are best effort in this release: CI builds and unit-tests them but never opens the app. See [Platform Status](README.md#platform-status).
+
+### Known issues
+
+- Linux (X11): Snap occasionally crashes while the overlay is closing. In the one CI failure, the annotation had already been saved. Not known to be new in this release. ([#27](https://github.com/adjective-rob/snap/issues/27))
+
+### Changed
+
+- The README says which platforms are supported and which are best effort.
+
 ## [0.2.0-rc.2] - 2026-11-29
 
 ### Security
@@ -37,11 +51,22 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 
 Prerelease. See the [release notes](https://github.com/adjective-rob/snap/releases/tag/v0.2.0-rc.1).
 
+### Security
+
+- The MCP server reads only regular files directly inside `~/.snap/inbox`. Before, `get_annotation` accepted names that led outside it, and a symlink in the inbox could point an agent at another file.
+- Raw screen captures go to fresh, hard-to-guess names in the owner-only `~/.snap/captures` instead of one fixed name in the system temp directory, and are deleted when the overlay closes. Saved annotations never overwrite an existing file or write through a link.
+- Added a security policy with private reporting.
+
+### Added
+
+- One-command installer for Windows (`install.ps1`).
+
 ## [0.1.0] - 2026-10-18
 
 First release. See the [release notes](https://github.com/adjective-rob/snap/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/adjective-rob/snap/compare/v0.2.0-rc.2...main
+[Unreleased]: https://github.com/adjective-rob/snap/compare/v0.2.0...main
+[0.2.0]: https://github.com/adjective-rob/snap/compare/v0.2.0-rc.2...v0.2.0
 [0.2.0-rc.2]: https://github.com/adjective-rob/snap/compare/v0.2.0-rc.1...v0.2.0-rc.2
 [0.2.0-rc.1]: https://github.com/adjective-rob/snap/compare/v0.1.0...v0.2.0-rc.1
 [0.1.0]: https://github.com/adjective-rob/snap/releases/tag/v0.1.0
