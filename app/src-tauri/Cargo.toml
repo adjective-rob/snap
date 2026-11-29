@@ -16,19 +16,19 @@ tauri-plugin-global-shortcut = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = "0.4"
-dirs = "5"
-base64 = "0.22"
-png = "0.17"
+dirs = "7"
+base64 = "0.23"
+png = "0.18"
 
 # Linux: D-Bus access to the XDG desktop portal for screen capture. Same
 # versions Tauri's GTK stack already pulls in.
 [target.'cfg(not(any(target_os = "macos", target_os = "windows")))'.dependencies]
-gio = "0.18"
-glib = "0.18"
+gio = "0.22"
+glib = "0.22"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 screenshots = "0.8"
-windows = { version = "0.58", features = [
+windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_UI_WindowsAndMessaging",
     "Win32_System_Threading",
