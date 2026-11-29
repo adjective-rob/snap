@@ -3590,7 +3590,7 @@ dependencies = [
  "dirs 5.0.1",
  "gio",
  "glib",
- "png 0.17.16",
+ "png 0.18.1",
  "screenshots",
  "serde",
  "serde_json",
