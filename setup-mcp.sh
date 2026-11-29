@@ -33,6 +33,44 @@ fi
 echo -e "${GREEN}✓${NC} MCP server verified"
 echo ""
 
+# ── Config merging ───────────────────────────────────────────
+# Add the snap server to a client's JSON config. Paths and file contents reach
+# Python as data (argv and file reads), never pasted into its source. Anything
+# that is not a JSON object is reported and left untouched, and the file is
+# replaced in one step so an interrupted run cannot truncate it.
+merge_config() {
+    "$PYTHON" - "$1" "$PYTHON" "$SERVER" <<'PY'
+import json, os, sys, tempfile
+
+config, python, server = sys.argv[1:]
+path = os.path.realpath(config)  # keep symlinked dotfiles symlinked
+
+text = ""
+if os.path.exists(path):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+try:
+    data = json.loads(text) if text.strip() else {}
+except ValueError as e:
+    sys.exit(f"error: {config} is not valid JSON ({e}). Left unchanged; fix it and re-run.")
+if not isinstance(data, dict) or not isinstance(data.get("mcpServers", {}), dict):
+    sys.exit(f"error: {config} is not in the expected format. Left unchanged.")
+data.setdefault("mcpServers", {})["snap"] = {"command": python, "args": [server]}
+
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))  # created 0600
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    if os.path.exists(path):
+        os.chmod(tmp, os.stat(path).st_mode & 0o777)
+    os.replace(tmp, path)
+except BaseException:
+    os.unlink(tmp)
+    raise
+PY
+}
+
 # ── Claude Code ──────────────────────────────────────────────
 setup_claude_code() {
     if command -v claude &>/dev/null; then
@@ -61,29 +99,7 @@ setup_claude_desktop() {
         return
     fi
 
-    # Read existing config or start fresh
-    if [ -f "$config" ]; then
-        existing=$(cat "$config")
-    else
-        existing='{}'
-    fi
-
-    # Merge snap server into the config using Python
-    "$PYTHON" -c "
-import json, sys
-
-config = json.loads('''$existing''') if '''$existing'''.strip() else {}
-if 'mcpServers' not in config:
-    config['mcpServers'] = {}
-
-config['mcpServers']['snap'] = {
-    'command': '$PYTHON',
-    'args': ['$SERVER']
-}
-
-with open('$config', 'w') as f:
-    json.dump(config, f, indent=2)
-"
+    merge_config "$config"
     echo -e "${GREEN}✓${NC} Claude Desktop — configured at $config"
 }
 
@@ -97,27 +113,7 @@ setup_cursor() {
         return
     fi
 
-    if [ -f "$config" ]; then
-        existing=$(cat "$config")
-    else
-        existing='{}'
-    fi
-
-    "$PYTHON" -c "
-import json
-
-config = json.loads('''$existing''') if '''$existing'''.strip() else {}
-if 'mcpServers' not in config:
-    config['mcpServers'] = {}
-
-config['mcpServers']['snap'] = {
-    'command': '$PYTHON',
-    'args': ['$SERVER']
-}
-
-with open('$config', 'w') as f:
-    json.dump(config, f, indent=2)
-"
+    merge_config "$config"
     echo -e "${GREEN}✓${NC} Cursor — configured at $config"
 }
 
@@ -131,27 +127,7 @@ setup_windsurf() {
         return
     fi
 
-    if [ -f "$config" ]; then
-        existing=$(cat "$config")
-    else
-        existing='{}'
-    fi
-
-    "$PYTHON" -c "
-import json
-
-config = json.loads('''$existing''') if '''$existing'''.strip() else {}
-if 'mcpServers' not in config:
-    config['mcpServers'] = {}
-
-config['mcpServers']['snap'] = {
-    'command': '$PYTHON',
-    'args': ['$SERVER']
-}
-
-with open('$config', 'w') as f:
-    json.dump(config, f, indent=2)
-"
+    merge_config "$config"
     echo -e "${GREEN}✓${NC} Windsurf — configured at $config"
 }
 
