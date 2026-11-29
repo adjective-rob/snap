@@ -1,6 +1,6 @@
 [project]
 name = "snap-server"
-version = "0.1.0"
+version = "0.2.0-rc.2"
 description = "MCP server for screen annotation inbox. Feeds annotated screenshots to Claude Code."
 requires-python = ">=3.11"
 license = {text = "MIT"}
