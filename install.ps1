@@ -196,11 +196,11 @@ function Start-SnapInstall {
 
     if ($null -ne $uv) {
         Invoke-Checked $uv.Source @('venv', '--allow-existing', $venvDirectory)
-        Invoke-Checked $uv.Source @('pip', 'install', '--python', $venvPython, '-e', $mcpDirectory)
+        Invoke-Checked $uv.Source @('pip', 'install', '--upgrade', '--python', $venvPython, '-e', $mcpDirectory)
     }
     else {
         Invoke-Checked $python.Source @('-m', 'venv', $venvDirectory)
-        Invoke-Checked $venvPython @('-m', 'pip', 'install', '-e', $mcpDirectory)
+        Invoke-Checked $venvPython @('-m', 'pip', 'install', '--upgrade', '--upgrade-strategy', 'eager', '-e', $mcpDirectory)
     }
 
     $claude = Get-Command claude -ErrorAction SilentlyContinue

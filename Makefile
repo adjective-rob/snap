@@ -30,8 +30,8 @@ deps-linux:
 		build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
 
 build:
-	cd app && npm install && npx tauri build $(TAURI_BUILD_ARGS)
-	cd mcp-server && uv venv .venv && uv pip install -e .
+	cd app && npm ci && npx tauri build $(TAURI_BUILD_ARGS)
+	cd mcp-server && uv venv .venv && uv pip install --upgrade -e .
 
 dev:
 	cd app && npx tauri dev

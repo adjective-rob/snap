@@ -88,11 +88,11 @@ if [ -z "$installed" ]; then
     have cargo || die "Rust is required to build: https://rustup.rs"
     have npm   || die "Node.js 18+ is required to build: https://nodejs.org"
     if [ "$OS" = "Darwin" ]; then
-        (cd app && npm install && npx tauri build --bundles app)
+        (cd app && npm ci && npx tauri build --bundles app)
         rm -rf /Applications/snap.app
         cp -R app/src-tauri/target/release/bundle/macos/snap.app /Applications/
     else
-        (cd app && npm install && npx tauri build --no-bundle) \
+        (cd app && npm ci && npx tauri build --no-bundle) \
             || die "build failed. Missing system libraries? See SETUP.md, or run: make deps"
     fi
 fi
@@ -109,11 +109,11 @@ fi
 # ----- 3. The MCP server -----
 say "Installing the MCP server"
 if have uv; then
-    (cd mcp-server && uv venv --quiet --allow-existing .venv && uv pip install --quiet -e .)
+    (cd mcp-server && uv venv --quiet --allow-existing .venv && uv pip install --quiet --upgrade -e .)
 else
     python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
         || die "python3 is older than 3.11. Install uv (https://astral.sh/uv) or a newer Python."
-    (cd mcp-server && python3 -m venv .venv && .venv/bin/pip install --quiet -e .)
+    (cd mcp-server && python3 -m venv .venv && .venv/bin/pip install --quiet --upgrade --upgrade-strategy eager -e .)
 fi
 
 # ----- 4. Hotkey / start on login -----
