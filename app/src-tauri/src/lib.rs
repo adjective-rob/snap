@@ -948,6 +948,60 @@ mod capture_file_tests {
         assert!(applescript_quote("a\nb").is_none());
     }
 
+    /// Runs real osascript: a hostile name must come back as the same text,
+    /// and the shell command inside it must not run.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn applescript_hostile_names_stay_text() {
+        let dir = scratch("applescript");
+        let marker = dir.join("ran");
+        let inject = format!(
+            "x\" & (do shell script \"touch '{}'\") & \"",
+            marker.display()
+        );
+        let names = [
+            "Google Chrome",
+            "say \"hi\"",
+            "back\\slash",
+            "ends with backslash\\",
+            "\\\" & (do shell script \"true\") & \\\"",
+            "\\n is not a newline",
+            "caf\u{e9} \u{2014} \u{1f4f7}",
+            inject.as_str(),
+        ];
+        for name in names {
+            let quoted = applescript_quote(name).unwrap();
+            // Both as a bare expression and in the position the app uses it.
+            for script in [
+                format!("return {}", quoted),
+                format!("tell application \"System Events\" to return {}", quoted),
+            ] {
+                let out = Command::new("osascript")
+                    .args(["-e", &script])
+                    .output()
+                    .unwrap();
+                assert!(
+                    out.status.success(),
+                    "{:?}: {}",
+                    name,
+                    String::from_utf8_lossy(&out.stderr)
+                );
+                let text = String::from_utf8(out.stdout).unwrap();
+                assert_eq!(text.strip_suffix('\n').unwrap_or(&text), name);
+            }
+        }
+        assert!(!marker.exists(), "the injected shell command ran");
+
+        // The test can tell: the same name without quoting does run it.
+        let out = Command::new("osascript")
+            .args(["-e", &format!("return \"{}\"", inject)])
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(marker.exists(), "control case did not run the command");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn random_tokens_differ() {
         assert_ne!(random_token(), random_token());
