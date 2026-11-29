@@ -20,7 +20,7 @@ static CURRENT_CAPTURE: Mutex<Option<PathBuf>> = Mutex::new(None);
 const STALE_CAPTURE_SECS: u64 = 10 * 60;
 
 /// `~/.snap`, created owner-only.
-fn snap_dir() -> Result<PathBuf, String> {
+pub fn snap_dir() -> Result<PathBuf, String> {
     let dir = dirs::home_dir()
         .ok_or("Could not determine home directory")?
         .join(".snap");
@@ -856,10 +856,9 @@ fn inbox_dir() -> Result<PathBuf, String> {
 }
 
 pub fn log_event(msg: &str) {
-    let log_dir = dirs::home_dir()
-        .map(|h| h.join(".snap"))
-        .unwrap_or_else(|| std::env::temp_dir());
-    let _ = fs::create_dir_all(&log_dir);
+    // No private directory, no log: a fixed name in a shared temp directory
+    // could be a link planted by another user.
+    let Ok(log_dir) = snap_dir() else { return };
     let log_path = log_dir.join("snap.log");
 
     // Rotate if over 1MB
@@ -872,9 +871,14 @@ pub fn log_event(msg: &str) {
 
     let timestamp = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
     let line = format!("[{}] {}\n", timestamp, msg);
-    let _ = fs::OpenOptions::new()
-        .create(true)
-        .append(true)
+    let mut opts = fs::OpenOptions::new();
+    opts.create(true).append(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let _ = opts
         .open(&log_path)
         .and_then(|mut f| {
             use std::io::Write;

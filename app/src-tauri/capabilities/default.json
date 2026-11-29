@@ -1,22 +1,14 @@
 {
   "identifier": "default",
-  "description": "Snap annotation overlay capabilities",
+  "description": "Only what main.js calls. The overlay needs nothing else from Tauri.",
   "windows": ["overlay"],
   "permissions": [
-    "core:default",
-    "core:window:default",
-    "core:window:allow-create",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
     "core:window:allow-show",
     "core:window:allow-hide",
-    "core:window:allow-close",
     "core:window:allow-destroy",
     "core:window:allow-set-focus",
-    "core:window:allow-set-fullscreen",
-    "core:window:allow-set-always-on-top",
-    "global-shortcut:default",
-    "global-shortcut:allow-register",
-    "global-shortcut:allow-unregister",
-    "global-shortcut:allow-is-registered",
-    "shell:default"
+    "core:window:allow-set-fullscreen"
   ]
 }
