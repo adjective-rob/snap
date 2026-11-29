@@ -45,7 +45,7 @@ node --test app/src/export-scale.test.mjs
 cd mcp-server && .venv/bin/python -m unittest discover -s tests
 (cd app/src-tauri && cargo test --locked)
 tests/e2e/run.sh app/src-tauri/target/release/snap   # drives the real app in Docker (X11 + Wayland)
-pwsh -File tests/install-windows.ps1   # install.ps1 config merging (needs PowerShell 7+)
+pwsh -File tests/install-windows.ps1   # install.ps1 config merging (run on Windows)
 ```
 
 ## Layout

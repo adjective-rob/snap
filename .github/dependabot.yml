@@ -9,8 +9,14 @@ updates:
     ignore:
       - dependency-name: "tauri*"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # Must match the versions in Tauri's GTK stack.
+      - dependency-name: "glib"
+      - dependency-name: "gio"
+    # Breaking updates get their own pull requests.
     groups:
-      rust: { patterns: ["*"] }
+      rust:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directory: /app
     schedule: { interval: weekly }
