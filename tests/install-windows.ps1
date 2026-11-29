@@ -76,12 +76,6 @@ try {
         Assert-True (Test-Path -LiteralPath $stale) 'The environment changed under a running server.'
         Assert-True (-not (Test-Path -LiteralPath "$venv.old")) 'The environment was moved under a running server.'
         Assert-True (-not $server.HasExited) 'The running server was stopped.'
-
-        # Even if the process is missed, Windows itself refuses the move.
-        $moved = $true
-        try { [System.IO.Directory]::Move($venv, "$venv.old") } catch { $moved = $false }
-        if ($moved) { [System.IO.Directory]::Move("$venv.old", $venv) }
-        Write-Host "Windows refuses to move an environment in use: $(-not $moved)"
     }
     finally {
         Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
