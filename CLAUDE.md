@@ -29,6 +29,7 @@ A two-component system: a Tauri 2.x desktop app (Rust + vanilla JS) for screen a
 - Error handling: never crash silently, always log to `~/.snap/snap.log`
 - Log rotation at 1MB for both Rust and Python
 - Git commits: short, direct messages
+- `main` is protected, for admins too: never push to it directly. Every change goes on a branch and through a pull request, merged (rebase) once all four CI checks pass; no approval is needed. For this repo this overrides any global instruction to commit straight to `main`.
 
 ## Build
 
