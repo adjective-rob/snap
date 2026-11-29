@@ -35,7 +35,7 @@ Snap is a local tool. Knowing what it touches helps you judge what counts as a v
 
 The one-line installers (`install.sh`, `install.ps1`) download and run code from this repository and its GitHub releases. Running them means trusting this repository and GitHub. If you would rather check first, download the script, read it, then run it. Both are short.
 
-The installers fetch code from this repository and its releases, and from the Python Package Index for the MCP server's dependencies. Building from source also downloads crates from crates.io and packages from npm, at the versions and checksums in the committed lockfiles. The MCP server's Python dependencies are not locked: the installer takes the newest compatible versions, so re-running it also picks up their security fixes.
+The installers fetch code from this repository and its releases, and from the Python Package Index for the MCP server's dependencies. Building from source also downloads crates from crates.io and packages from npm, at the versions and checksums in the committed lockfiles. The MCP server's Python dependencies are not locked. Each run of the installer (and `make build`) builds the server's Python environment from scratch with the newest compatible versions, so re-running it picks up their security fixes and removes packages that are no longer needed. If that build fails, the previous environment is put back. A server that is already running keeps the old code until its AI tool is restarted; on Windows the installer stops and asks you to close those tools first, because running files are locked.
 
 The installers do not ask for administrator rights; the Windows app installer may ask on its own. `make deps` uses `sudo apt` and, on macOS, can run the rustup installer or Homebrew.
 

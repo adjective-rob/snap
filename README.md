@@ -204,7 +204,7 @@ Snap runs as a tray app on Windows with the same `Ctrl+Shift+S` hotkey. To insta
 irm https://raw.githubusercontent.com/adjective-rob/snap/main/install.ps1 | iex
 ```
 
-It installs the latest Windows release, keeps the checkout under `%LOCALAPPDATA%\snap-annotate`, sets up the MCP server, registers it with Claude Code, Claude Desktop, Cursor, and Windsurf if they are installed, and creates a Startup shortcut. Re-run it to update. Existing client settings are preserved; invalid JSON is reported without overwriting the file. It needs Git and either `uv` or Python 3.11+.
+It installs the latest Windows release, keeps the checkout under `%LOCALAPPDATA%\snap-annotate`, sets up the MCP server, registers it with Claude Code, Claude Desktop, Cursor, and Windsurf if they are installed, and creates a Startup shortcut. Re-run it to update, with those AI tools closed: Windows locks the MCP server's files while it runs, and the script stops without changing them if it is. Existing client settings are preserved; invalid JSON is reported without overwriting the file. It needs Git and either `uv` or Python 3.11+.
 
 To build from source instead, use the Tauri CLI (needs Rust, Node.js, and the WebView2 runtime that ships with Windows 11):
 

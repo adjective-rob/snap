@@ -8,7 +8,7 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 
 - `setup-mcp.sh` no longer pastes client configs into Python source, where a crafted value could run as code. Invalid configs are reported and left unchanged, and files are replaced atomically.
 - Updated Tauri to 2.11.1, fixing an IPC origin confusion advisory, and `time`, `serde_with`, `rand` 0.8 and other crates with published advisories.
-- The MCP server requires fastmcp 4.1.2 or newer. The installers now upgrade Python dependencies, so re-running them picks up security fixes.
+- The MCP server requires fastmcp 4.1.2 or newer. The installers and `make build` rebuild its Python environment on every run, so re-running them picks up security fixes and removes packages that are no longer needed. Upgrading in place had left `authlib` 1.8.0, which FastMCP no longer uses, installed with known advisories. A failed rebuild restores the previous environment. On Windows, close the AI tools using Snap before updating.
 - The overlay has a Content Security Policy and only the Tauri permissions it uses. Removed the unused shell plugin.
 - `~/.snap` and `snap.log` are owner-only from the first run. Nothing is logged to a shared temp directory when there is no home directory.
 - Release builds run with a read-only token; GitHub Actions are pinned to commits.

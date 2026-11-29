@@ -27,6 +27,52 @@ function Invoke-Checked([string] $FilePath, [string[]] $Arguments) {
     }
 }
 
+# Processes started from a virtual environment: running MCP servers.
+function Get-VenvProcess([string] $Directory) {
+    $prefix = $Directory.TrimEnd('\') + '\'
+    return @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.Path -and $_.Path.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)
+    })
+}
+
+function Stop-IfVenvInUse([string] $Directory, [string] $Detail = '') {
+    $running = Get-VenvProcess $Directory
+    if ($running.Count -gt 0) { $Detail = "Process id $(($running | ForEach-Object Id) -join ', ')." }
+    if ($Detail) {
+        Stop-Install "Snap's MCP server is running, and Windows locks its files. Close the AI tools that use it (Claude Code, Claude Desktop, Cursor, Windsurf) and rerun this script. Its Python environment was left as it was. $Detail"
+    }
+}
+
+# Build the virtual environment from scratch by running $Build. Upgrading in
+# place keeps packages that nothing depends on any more, at whatever version
+# they had. The old environment is moved aside first, which Windows refuses
+# while a server is running from it, and is put back if the build fails.
+function Update-Venv([string] $Directory, [scriptblock] $Build) {
+    $old = "$Directory.old"
+    if (Test-Path -LiteralPath $old) {
+        # An earlier run was stopped mid-build: .old is the complete one.
+        if (Test-Path -LiteralPath $Directory) { Remove-Item -LiteralPath $Directory -Recurse -Force }
+        [System.IO.Directory]::Move($old, $Directory)
+    }
+    if (Test-Path -LiteralPath $Directory) {
+        Stop-IfVenvInUse $Directory
+        try { [System.IO.Directory]::Move($Directory, $old) }
+        catch { Stop-IfVenvInUse $Directory "($($_.Exception.Message))" }
+    }
+    $built = $false
+    try {
+        & $Build
+        $built = $true
+    }
+    finally {
+        if (-not $built -and (Test-Path -LiteralPath $old)) {
+            Remove-Item -LiteralPath $Directory -Recurse -Force -ErrorAction SilentlyContinue
+            [System.IO.Directory]::Move($old, $Directory)
+        }
+    }
+    Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 function Merge-SnapServer([string] $ConfigPath) {
     $configDirectory = Split-Path -Parent $ConfigPath
     if (-not (Test-Path -LiteralPath $configDirectory -PathType Container)) {
@@ -167,6 +213,9 @@ function Start-SnapInstall {
         Stop-Install "'$installRoot' exists but is not a Git checkout. Move it aside before installing Snap there."
     }
 
+    # Before anything is changed: the environment cannot be replaced while a server runs from it.
+    Stop-IfVenvInUse $venvDirectory
+
     # Pin the checkout to the latest release so scripts and app match; main when there is none.
     $release = Get-LatestRelease
     if ($null -ne $release) { $script:releaseTag = $release.tag_name }
@@ -194,13 +243,15 @@ function Start-SnapInstall {
         }
     }
 
-    if ($null -ne $uv) {
-        Invoke-Checked $uv.Source @('venv', '--allow-existing', $venvDirectory)
-        Invoke-Checked $uv.Source @('pip', 'install', '--upgrade', '--python', $venvPython, '-e', $mcpDirectory)
-    }
-    else {
-        Invoke-Checked $python.Source @('-m', 'venv', $venvDirectory)
-        Invoke-Checked $venvPython @('-m', 'pip', 'install', '--upgrade', '--upgrade-strategy', 'eager', '-e', $mcpDirectory)
+    Update-Venv $venvDirectory {
+        if ($null -ne $uv) {
+            Invoke-Checked $uv.Source @('venv', $venvDirectory)
+            Invoke-Checked $uv.Source @('pip', 'install', '--python', $venvPython, '-e', $mcpDirectory)
+        }
+        else {
+            Invoke-Checked $python.Source @('-m', 'venv', $venvDirectory)
+            Invoke-Checked $venvPython @('-m', 'pip', 'install', '-e', $mcpDirectory)
+        }
     }
 
     $claude = Get-Command claude -ErrorAction SilentlyContinue
