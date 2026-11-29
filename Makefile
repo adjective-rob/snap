@@ -31,7 +31,7 @@ deps-linux:
 
 build:
 	cd app && npm ci && npx tauri build $(TAURI_BUILD_ARGS)
-	cd mcp-server && uv venv .venv && uv pip install --upgrade -e .
+	bash -c '. ./install.sh && rebuild_venv mcp-server'
 
 dev:
 	cd app && npx tauri dev

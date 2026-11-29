@@ -18,6 +18,32 @@ say()  { printf '\033[0;34m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[0;31merror:\033[0m %s\n' "$1" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# Create .venv in the current directory with the MCP server's dependencies.
+build_venv() {
+    if have uv; then
+        uv venv --quiet .venv && uv pip install --quiet --python .venv/bin/python -e .
+    else
+        python3 -m venv .venv && .venv/bin/pip install --quiet -e .
+    fi
+}
+
+# Build the MCP server's virtualenv in directory $1 from scratch. Upgrading in
+# place keeps packages that nothing depends on any more, at whatever version
+# they had. The old one is moved aside first and put back if the build fails
+# or is interrupted, so a failed update never leaves Snap without a server.
+rebuild_venv() (
+    cd "$1"
+    restore() { if [ -e .venv.old ]; then rm -rf .venv; mv .venv.old .venv; fi; }
+    restore  # an earlier run was killed mid-build: .venv.old is the complete one
+    if [ -e .venv ]; then mv .venv .venv.old; fi
+    trap restore EXIT
+    build_venv || die "could not install the MCP server's Python packages. The previous install was left as it was."
+    rm -rf .venv.old
+)
+
+# Sourced (by the Makefile and the tests): define the functions and stop.
+if (return 0 2>/dev/null); then return 0; fi
+
 OS="$(uname -s)"
 ARCH="$(uname -m)"
 case "$OS-$ARCH" in
@@ -108,13 +134,11 @@ fi
 
 # ----- 3. The MCP server -----
 say "Installing the MCP server"
-if have uv; then
-    (cd mcp-server && uv venv --quiet --allow-existing .venv && uv pip install --quiet --upgrade -e .)
-else
+if ! have uv; then
     python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
         || die "python3 is older than 3.11. Install uv (https://astral.sh/uv) or a newer Python."
-    (cd mcp-server && python3 -m venv .venv && .venv/bin/pip install --quiet --upgrade --upgrade-strategy eager -e .)
 fi
+rebuild_venv mcp-server
 
 # ----- 4. Hotkey / start on login -----
 if [ "$OS" = "Darwin" ]; then
@@ -146,3 +170,4 @@ else
 fi
 echo ""
 echo "Snap is installed in $SNAP_DIR. Re-run this script to update."
+echo "If an AI tool was open during an update, restart it to load the new MCP server."
