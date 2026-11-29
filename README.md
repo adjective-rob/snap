@@ -373,7 +373,7 @@ On Linux the overlay starts the screen capture the moment the process launches, 
 
 - All data stays local. Screenshots are saved to `~/.snap/inbox/` and nowhere else.
 - The MCP server works over stdio. It reads and deletes annotations and never writes them.
-- No network calls, no telemetry, no cloud. Your AI agent does send the annotations it reads to its model provider.
+- No network calls, no telemetry, no cloud, from the app or the MCP server; tests trace both. Your AI agent does send the annotations it reads to its model provider.
 - The screen capture uses your system's native screenshot path (the XDG desktop portal, `gnome-screenshot`, `scrot`, or `grim` on Linux; `screencapture` on macOS; the `screenshots` crate on Windows).
 - Log file at `~/.snap/snap.log` (auto-rotates at 1MB). Contains timestamps, event names, annotation filenames, screen sizes and errors, no image data.
 - Found a security problem? Report it privately; see [SECURITY.md](SECURITY.md).

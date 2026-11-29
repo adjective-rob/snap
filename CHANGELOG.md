@@ -12,6 +12,7 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 - The overlay has a Content Security Policy and only the Tauri permissions it uses. Removed the unused shell plugin.
 - `~/.snap` and `snap.log` are owner-only from the first run. Nothing is logged to a shared temp directory when there is no home directory.
 - Release builds run with a read-only token; GitHub Actions are pinned to commits.
+- The MCP server no longer contacts PyPI. FastMCP, the library it runs on, checked pypi.org for a newer FastMCP when the server started (at most once every 12 hours) and cached the answer in its own data folder, outside `~/.snap`. The request carried no annotation data. The check and the startup banner are now off, and tests trace a server session for network use.
 - macOS: application names are quoted before being used in AppleScript. Found in code review; not known to be exploitable.
 
 ### Fixed

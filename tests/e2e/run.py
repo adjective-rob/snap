@@ -427,6 +427,42 @@ def sec_saved_annotation_reaches_the_mcp_server(d):
     check(data.get("skipped"), "planted symlink was not reported")
 
 
+@test(X11)
+def sec_mcp_server_no_internet_sockets(d):
+    """The same claim for the MCP server: a stdio session creates no IP socket
+    and leaves nothing in the home directory outside ~/.snap."""
+    trace = d.run / "mcp-trace"
+    home = d.run / "mcp-home"  # its own, so the desktop's cache files do not count
+    home.mkdir()
+    msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+                "protocolVersion": "2025-06-18", "capabilities": {},
+                "clientInfo": {"name": "e2e", "version": "0"}}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+             "params": {"name": "check_new_annotations", "arguments": {}}}]
+    p = subprocess.Popen(["strace", "-f", "-qq", "-e", "trace=execve,socket,connect,bind,sendto",
+                          "-o", str(trace), "/opt/venv/bin/python", "/opt/mcp-server/server.py"],
+                         env=dict(d.env, HOME=str(home)), cwd="/opt/mcp-server", text=True,
+                         stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+    d.procs.append(p)
+    for m in msgs:
+        p.stdin.write(json.dumps(m) + "\n"); p.stdin.flush()
+        while "id" in m:
+            line = p.stdout.readline()
+            check(line, f"server exited before answering request {m['id']}")
+            if json.loads(line).get("id") == m["id"]:
+                break
+    p.stdin.close()
+    check(p.wait(timeout=20) == 0, f"server exited {p.returncode}")
+    text = trace.read_text(errors="replace")
+    check("execve(" in text, "trace captured nothing, so this proves nothing")
+    inet = [line for line in text.splitlines() if re.search(r"AF_INET6?\b", line)]
+    check(not inet, "IP sockets used:\n" + "\n".join(inet[:5]))
+    files = sorted(str(f.relative_to(home)) for f in home.rglob("*") if f.is_file())
+    check(files == [".snap/snap.log"], f"files written: {files[:5]}")
+
+
 # ----- Wayland -----
 
 def wayland_annotate(d, expect_log):

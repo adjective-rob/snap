@@ -4,6 +4,7 @@ import stat
 import time
 from pathlib import Path
 
+import fastmcp
 from fastmcp import FastMCP
 from fastmcp.tools import ToolResult
 from fastmcp.utilities.types import Image
@@ -336,7 +337,11 @@ def clear_inbox() -> dict:
 
 def main():
     _log("snap server starting")
-    mcp.run(transport="stdio")
+    # FastMCP's startup banner asks PyPI whether a newer FastMCP exists and
+    # caches the answer outside ~/.snap. Snap makes no network calls, so both
+    # the check and the banner are off whatever the environment says.
+    fastmcp.settings.check_for_updates = "off"
+    mcp.run(transport="stdio", show_banner=False)
 
 
 if __name__ == "__main__":
