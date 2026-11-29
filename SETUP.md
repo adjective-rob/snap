@@ -12,7 +12,7 @@ The short version is the one-line installer in the [README](README.md#quick-star
 
 | Dependency | Purpose | Install |
 |-----------|---------|---------|
-| Rust toolchain | Builds the Tauri app | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+| Rust 1.88+ | Builds the Tauri app | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
 | Node.js 18+ | Tauri CLI and frontend bundling | `nvm install 20` or [nodejs.org](https://nodejs.org) |
 | Python 3.11+ | MCP server runtime | Usually pre-installed on Ubuntu 22.04+ |
 | uv | Python package manager | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
@@ -65,7 +65,7 @@ This captures the active window title, class, and PID when you trigger Snap. On 
 
 ```bash
 cd app
-npm install
+npm ci
 npx tauri build
 ```
 

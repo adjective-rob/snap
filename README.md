@@ -210,7 +210,7 @@ To build from source instead, use the Tauri CLI (needs Rust, Node.js, and the We
 
 ```powershell
 cd app
-npm install
+npm ci
 npx tauri build
 ```
 
@@ -331,7 +331,8 @@ snap/
   snap-doctor.sh            Checks capture tool, display, hotkey, MCP registration
   snap.service              systemd user service (X11 tray mode)
   snap.plist                launchd agent template (macOS, installed by make install)
-  .github/workflows/        Release build for Linux, macOS, Windows, triggered by v*.*.* tags
+  tests/e2e/                End-to-end tests: the real app on X11 and Wayland, in a container
+  .github/workflows/        CI for pull requests; release build for Linux, macOS, Windows on v*.*.* tags
   Makefile                  Build, install, hotkey, doctor, start/stop commands
   CLAUDE.md                 Project instructions for Claude Code
   SETUP.md                  Detailed setup guide (Linux)
@@ -343,7 +344,10 @@ snap/
 ```bash
 node --test app/src/export-scale.test.mjs
 cd mcp-server && .venv/bin/python -m unittest discover -s tests
+tests/e2e/run.sh app/src-tauri/target/release/snap   # drives the real app in Docker
 ```
+
+The full list, and what still needs checking by hand, is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Platform Support
 
@@ -368,10 +372,10 @@ On Linux the overlay starts the screen capture the moment the process launches, 
 ## Data & Privacy
 
 - All data stays local. Screenshots are saved to `~/.snap/inbox/` and nowhere else.
-- The MCP server is read-only over stdio. It never writes to the inbox, only reads and deletes.
-- No network calls. No telemetry. No cloud.
+- The MCP server works over stdio. It reads and deletes annotations and never writes them.
+- No network calls, no telemetry, no cloud. Your AI agent does send the annotations it reads to its model provider.
 - The screen capture uses your system's native screenshot path (the XDG desktop portal, `gnome-screenshot`, `scrot`, or `grim` on Linux; `screencapture` on macOS; the `screenshots` crate on Windows).
-- Log file at `~/.snap/snap.log` (auto-rotates at 1MB). Contains timestamps, event names, and annotation filenames, no image data.
+- Log file at `~/.snap/snap.log` (auto-rotates at 1MB). Contains timestamps, event names, annotation filenames, screen sizes and errors, no image data.
 - Found a security problem? Report it privately; see [SECURITY.md](SECURITY.md).
 
 ---
@@ -381,6 +385,8 @@ On Linux the overlay starts the screen capture the moment the process launches, 
 [Rob Murtha — Adjective LLC](https://adjective.us)
 
 ### Contributors
+
+New contributors are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 - Alec Lucas — macOS port
 - Harshit Nagila — Windows installer
