@@ -696,6 +696,16 @@ fn get_active_window_context_windows() -> WindowContext {
     }
 }
 
+/// Quote `s` as an AppleScript string literal. None if it holds control
+/// characters, which no real application name does.
+#[cfg(any(target_os = "macos", test))]
+fn applescript_quote(s: &str) -> Option<String> {
+    if s.chars().any(char::is_control) {
+        return None;
+    }
+    Some(format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\"")))
+}
+
 #[cfg(target_os = "macos")]
 fn get_active_window_context_macos() -> Result<WindowContext, String> {
     fn osascript(script: &str) -> Option<String> {
@@ -721,8 +731,8 @@ fn get_active_window_context_macos() -> Result<WindowContext, String> {
     // Get frontmost window title
     let window_title = app_name.as_deref().and_then(|name| {
         osascript(&format!(
-            "tell application \"{}\" to get name of front window",
-            name
+            "tell application {} to get name of front window",
+            applescript_quote(name)?
         ))
     });
 
@@ -742,8 +752,8 @@ fn get_active_window_context_macos() -> Result<WindowContext, String> {
                 "tell application \"Safari\" to get URL of current tab of front window".to_string()
             } else {
                 format!(
-                    "tell application \"{}\" to get URL of active tab of front window",
-                    name
+                    "tell application {} to get URL of active tab of front window",
+                    applescript_quote(name)?
                 )
             };
             osascript(&script)
@@ -928,6 +938,14 @@ mod capture_file_tests {
         let dir = std::env::temp_dir().join(format!("snap-test-{}-{}", name, random_token()));
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn applescript_names_cannot_leave_the_literal() {
+        assert_eq!(applescript_quote("Google Chrome").unwrap(), "\"Google Chrome\"");
+        assert_eq!(applescript_quote("a\" & b").unwrap(), "\"a\\\" & b\"");
+        assert_eq!(applescript_quote("a\\").unwrap(), "\"a\\\\\"");
+        assert!(applescript_quote("a\nb").is_none());
     }
 
     #[test]
