@@ -35,9 +35,6 @@ jobs:
           .venv/bin/python -m unittest discover -s tests
       - name: Shell scripts parse
         run: for f in *.sh tests/e2e/*.sh; do bash -n "$f"; done
-      - name: Windows installer config merging
-        shell: pwsh
-        run: ./tests/install-windows.ps1
 
   # Same distro and commands as the release build, so a green run here means
   # the release build works too.
@@ -94,3 +91,7 @@ jobs:
           workspaces: app/src-tauri
       - run: cargo test --locked
         working-directory: app/src-tauri
+      - name: Installer config merging
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/install-windows.ps1

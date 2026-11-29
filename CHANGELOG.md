@@ -17,6 +17,7 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 
 - Text labels: clicking to place a label took keyboard focus away from it, so typing, Enter and Esc did nothing until the field was clicked again.
 - `setup-mcp.sh` failed on configs with escaped characters and on install paths containing a quote.
+- Debug builds (`make dev`, `cargo test`) did not compile on macOS.
 
 ### Added
 
