@@ -30,6 +30,8 @@ irm https://raw.githubusercontent.com/adjective-rob/snap/main/install.ps1 | iex
 
 Then press `Ctrl+Shift+S`, draw, hit Enter, and tell your agent: *"check my latest snap annotation"*. Details in [Quick Start](#quick-start).
 
+macOS and Windows testers are needed for the next release: see [Platform Status](#platform-status).
+
 ---
 
 ## How It Works
@@ -348,6 +350,16 @@ tests/e2e/run.sh app/src-tauri/target/release/snap   # drives the real app in Do
 ```
 
 The full list, and what still needs checking by hand, is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Platform Status
+
+The next release, v0.2.0, is being tested as the prerelease [v0.2.0-rc.2](https://github.com/adjective-rob/snap/releases/tag/v0.2.0-rc.2). CI drives the real app only on Linux, so **macOS and Windows need hand-testing by people who use them**. The installers stay on the last stable release, v0.1.0.
+
+| Platform | Tested in CI | Needs testing by hand |
+|----------|--------------|-----------------------|
+| Linux | Build, unit tests, and the real app end to end on X11 and on Wayland (sway, with a stubbed portal) | GNOME's real portal and its permission prompt, HiDPI, multiple monitors |
+| macOS | Build (Apple silicon and Intel) and unit tests | **The app itself**, especially window context: [checklist (#24)](https://github.com/adjective-rob/snap/issues/24) |
+| Windows | Installer build, unit tests, and `install.ps1`'s config merging and environment rebuild | **The app itself**, its installer, and `install.ps1` end to end: [checklist (#25)](https://github.com/adjective-rob/snap/issues/25) |
 
 ### Platform Support
 
