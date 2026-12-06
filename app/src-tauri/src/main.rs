@@ -196,6 +196,20 @@ fn run_overlay_mode(context: tauri::Context) {
         .expect("error while running snap");
 }
 
+/// The tray icon as RGBA bytes with its width and height. None if the embedded
+/// PNG cannot be decoded as 8-bit RGBA, which is what the tray needs.
+fn tray_icon_rgba() -> Option<(Vec<u8>, u32, u32)> {
+    let png_bytes = include_bytes!("../icons/icon.png");
+    let mut reader = png::Decoder::new(std::io::Cursor::new(png_bytes)).read_info().ok()?;
+    let mut buf = vec![0u8; reader.output_buffer_size()?];
+    let info = reader.next_frame(&mut buf).ok()?;
+    if info.color_type != png::ColorType::Rgba || info.bit_depth != png::BitDepth::Eight {
+        return None;
+    }
+    buf.truncate(info.buffer_size());
+    Some((buf, info.width, info.height))
+}
+
 fn run_tray_mode(context: tauri::Context) {
     use std::sync::atomic::Ordering;
     use tauri::{
@@ -245,21 +259,9 @@ fn run_tray_mode(context: tauri::Context) {
             let quit = MenuItem::with_id(app, "quit", "Quit Snap", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_logs, &quit])?;
 
-            let icon = {
-                let png_bytes = include_bytes!("../icons/icon.png");
-                let decoder = png::Decoder::new(std::io::Cursor::new(png_bytes));
-                match decoder.read_info() {
-                    Ok(mut reader) => {
-                        let mut buf = vec![0u8; reader.output_buffer_size()];
-                        if let Ok(info) = reader.next_frame(&mut buf) {
-                            buf.truncate(info.buffer_size());
-                            Image::new_owned(buf, info.width, info.height)
-                        } else {
-                            Image::new_owned(vec![255u8, 255, 255, 200], 1, 1)
-                        }
-                    }
-                    Err(_) => Image::new_owned(vec![255u8, 255, 255, 200], 1, 1),
-                }
+            let icon = match tray_icon_rgba() {
+                Some((rgba, width, height)) => Image::new_owned(rgba, width, height),
+                None => Image::new_owned(vec![255u8, 255, 255, 200], 1, 1),
             };
 
             let (shortcut_mods, shortcut_label) = (Modifiers::CONTROL | Modifiers::SHIFT, "Ctrl+Shift+S");
@@ -412,4 +414,19 @@ fn run_tray_mode(context: tauri::Context) {
                 api.prevent_exit();
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A decode failure falls back to a one-pixel icon at run time, which no
+    // other test would notice.
+    #[test]
+    fn tray_icon_decodes_to_rgba() {
+        let (rgba, width, height) = tray_icon_rgba().expect("icon.png did not decode");
+        assert!(width > 1 && height > 1);
+        assert_eq!(rgba.len(), (width * height * 4) as usize);
+        assert!(rgba.chunks(4).any(|p| p[3] != 0), "icon is fully transparent");
+    }
 }
