@@ -25,7 +25,7 @@ pwsh -File tests/install-windows.ps1                           # Windows install
 tests/e2e/run.sh app/src-tauri/target/release/snap             # end to end (Docker)
 ```
 
-The end-to-end tests run the real binary in a container with no network, on Xvfb and on headless sway, with real input events. They never touch your desktop or your `~/.snap`. Pass name filters to run a subset: `tests/e2e/run.sh path/to/snap wl_ sec_`.
+The end-to-end tests run the real binary in a container with no network, on Xvfb and on headless sway, with real input events. They never touch your desktop or your `~/.snap`. Pass name filters to run a subset: `tests/e2e/run.sh path/to/snap wl_ sec_`. To hunt a failure that only happens sometimes, repeat the chosen tests and count: `tests/e2e/run.sh path/to/snap --repeat 200 x11_escape`.
 
 | Prefix | Covers |
 |--------|--------|
