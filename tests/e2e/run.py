@@ -125,6 +125,13 @@ class Desktop:
     def exited(self, p):
         wait_for("snap to exit", lambda: p.poll() is not None)
         check(p.returncode == 0, f"exit code {p.returncode}")
+        # Its webview helper processes must not outlive it.
+        wait_for("webview processes to exit", lambda: not self.webview_processes(), timeout=10)
+
+    def webview_processes(self):
+        out = subprocess.run(["pgrep", "-a", "-f", "WebKit(Web|Network|GPU)Process"],
+                             capture_output=True, text=True).stdout
+        return out.strip()
 
     def drag(self, x1, y1, x2, y2):
         # Settle first: a press in the same instant as the pointer entering the
@@ -230,6 +237,7 @@ def test(factory):
 @test(X11)
 def x11_plain_save_is_the_raw_capture(d):
     p = d.start("--overlay-mode")
+    check(d.webview_processes(), "no webview process found while open: exited() checks nothing")
     d.key("Return")
     data, img, png, j = d.saved()
     d.exited(p)
