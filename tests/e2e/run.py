@@ -152,11 +152,22 @@ class X11(Desktop):
         super().__init__()
         d = next(n for n in range(50, 150) if not os.path.exists(f"/tmp/.X11-unix/X{n}"))
         self.env["DISPLAY"] = f":{d}"
+        self.display = d
         self.spawn(["Xvfb", f":{d}", "-screen", "0", f"{W}x{H}x24", "-nolisten", "tcp"])
         wait_for("Xvfb", lambda: os.path.exists(f"/tmp/.X11-unix/X{d}"))
         self.spawn(["openbox"])
         time.sleep(0.5)
         self.sh("xsetroot", "-solid", "#204060")
+
+    def close(self):
+        super().close()
+        # Xvfb is killed, so it leaves its socket and lock behind. Remove them,
+        # or a long --repeat run uses up the display numbers.
+        for leftover in (f"/tmp/.X11-unix/X{self.display}", f"/tmp/.X{self.display}-lock"):
+            try:
+                os.unlink(leftover)
+            except OSError:
+                pass
 
     def move(self, x, y):
         self.sh("xdotool", "mousemove", str(x), str(y)); time.sleep(0.02)
@@ -547,7 +558,7 @@ def run_one(name, factory, fn):
         print(f"ok    {name} ({time.time() - started:.1f}s)", flush=True)
         return True
     except Exception as e:
-        print(f"FAIL  {name}: {e}", flush=True)
+        print(f"FAIL  {name}: {e or type(e).__name__}", flush=True)
         if not isinstance(e, AssertionError):
             traceback.print_exc()
         if d:
