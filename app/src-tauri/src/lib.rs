@@ -417,15 +417,15 @@ fn capture_via_portal(dest: &std::path::Path) -> Result<(), String> {
         // Subscribe before calling so the Response cannot be missed.
         let response: Arc<Mutex<Option<(u32, Option<String>)>>> = Arc::new(Mutex::new(None));
         let slot = response.clone();
-        let subscription = conn.signal_subscribe(
+        let subscription = conn.subscribe_to_signal(
             Some(PORTAL),
             Some("org.freedesktop.portal.Request"),
             Some("Response"),
             Some(&handle),
             None,
             gio::DBusSignalFlags::NONE,
-            move |_, _, _, _, _, params| {
-                if let Some((code, results)) = params.get::<(u32, glib::VariantDict)>() {
+            move |signal| {
+                if let Some((code, results)) = signal.parameters.get::<(u32, glib::VariantDict)>() {
                     let uri = results.lookup::<String>("uri").ok().flatten();
                     if let Ok(mut slot) = slot.lock() {
                         *slot = Some((code, uri));
@@ -477,7 +477,7 @@ fn capture_via_portal(dest: &std::path::Path) -> Result<(), String> {
                 }
             });
 
-        conn.signal_unsubscribe(subscription);
+        drop(subscription); // unsubscribes
         while ctx.iteration(false) {}
 
         let (code, uri) = outcome?;

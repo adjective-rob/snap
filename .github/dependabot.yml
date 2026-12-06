@@ -16,6 +16,9 @@ updates:
     groups:
       rust:
         patterns: ["*"]
+        # A Tauri patch release can pull in newer internal crates that do not
+        # compile with it. Kept out of the group so that cannot block the rest.
+        exclude-patterns: ["tauri*"]
         update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directory: /app

@@ -23,8 +23,8 @@ png = "0.18"
 # Linux: D-Bus access to the XDG desktop portal for screen capture. Same
 # versions Tauri's GTK stack already pulls in.
 [target.'cfg(not(any(target_os = "macos", target_os = "windows")))'.dependencies]
-gio = "0.18"
-glib = "0.18"
+gio = "0.22"
+glib = "0.22"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 screenshots = "0.8"
