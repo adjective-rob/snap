@@ -4,6 +4,11 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Changed
+
+- Tauri 2.13 (from 2.11), with its newer GTK bindings; `gio` and `glib` move to 0.22 to match. This removes the `glib` and `rand` versions that had security advisories.
+- `png` 0.18, `dirs` 6 and `windows` 0.61.
+
 ## [0.2.0] - 2026-11-29
 
 The code is the same as 0.2.0-rc.2. Upgrading from 0.1.0 brings everything under 0.2.0-rc.2 and 0.2.0-rc.1 below, including their security fixes.
