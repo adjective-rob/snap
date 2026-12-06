@@ -3191,6 +3191,7 @@ dependencies = [
  "dirs 6.0.0",
  "gio",
  "glib",
+ "libc",
  "png 0.18.1",
  "screenshots",
  "serde",

@@ -110,6 +110,19 @@ fn main() {
     }
 }
 
+/// Called when the event loop has finished. On Linux, end the process here
+/// without running exit handlers. On X11 the windowing library keeps a thread
+/// reading key events for the life of the process; the key that closes the
+/// overlay is still being released as the process exits, and that thread
+/// could crash in a library that exit handlers were already taking apart.
+/// Nothing is lost: annotations and the log are written before this point.
+fn exit_without_teardown() {
+    #[cfg(target_os = "linux")]
+    unsafe {
+        libc::_exit(0)
+    }
+}
+
 /// A monitor's size in logical pixels (what the webview's innerWidth/Height report).
 fn monitor_logical_size(m: &tauri::Monitor) -> (f64, f64) {
     let size = m.size();
@@ -192,8 +205,13 @@ fn run_overlay_mode(context: tauri::Context) {
             snap_lib::log_event("overlay mode ready");
             Ok(())
         })
-        .run(context)
-        .expect("error while running snap");
+        .build(context)
+        .expect("error while running snap")
+        .run(|_app, event| {
+            if let tauri::RunEvent::Exit = event {
+                exit_without_teardown();
+            }
+        });
 }
 
 /// The tray icon as RGBA bytes with its width and height. None if the embedded
@@ -410,8 +428,10 @@ fn run_tray_mode(context: tauri::Context) {
         .expect("failed to build app")
         .run(|_app, event| {
             // keep alive if no windows
-            if let tauri::RunEvent::ExitRequested { api, .. } = event {
-                api.prevent_exit();
+            match event {
+                tauri::RunEvent::ExitRequested { api, .. } => api.prevent_exit(),
+                tauri::RunEvent::Exit => exit_without_teardown(),
+                _ => {}
             }
         });
 }

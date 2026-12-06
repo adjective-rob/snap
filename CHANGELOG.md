@@ -4,6 +4,10 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Fixed
+
+- Linux (X11): Snap occasionally crashed while the overlay was closing, after the annotation had been saved. Snap now ends the process as soon as its event loop finishes, without running exit handlers. In the test container the crash went from 5 in 800 quits to 0 in 1,600. ([#27](https://github.com/adjective-rob/snap/issues/27))
+
 ### Changed
 
 - Tauri 2.13 (from 2.11), with its newer GTK bindings; `gio` and `glib` move to 0.22 to match. This removes the `glib` and `rand` versions that had security advisories.
