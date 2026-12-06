@@ -25,6 +25,8 @@ png = "0.18"
 [target.'cfg(not(any(target_os = "macos", target_os = "windows")))'.dependencies]
 gio = "0.22"
 glib = "0.22"
+# _exit, see exit_without_teardown in main.rs.
+libc = "0.2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 screenshots = "0.8"
