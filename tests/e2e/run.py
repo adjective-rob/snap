@@ -345,6 +345,7 @@ def x11_tray_hotkey_rearms_and_is_single_instance(d):
         wait_for("overlay to close", lambda: d.log().count("overlay closed") >= n)
     second = d.spawn([SNAP])
     second.wait(timeout=20)
+    check(second.returncode >= 0, f"second tray was killed by signal {-second.returncode}")
     check("another instance is already running" in d.log(), "second tray was not refused")
     check(p.poll() is None, "tray died")
 
@@ -372,6 +373,7 @@ def sec_symlinked_capture_dir_is_refused(d):
     (d.snap / "captures").symlink_to(target)
     p = d.spawn([SNAP, "--overlay-mode"])
     wait_for("refusal", lambda: p.poll() is not None)
+    check(p.returncode >= 0, f"killed by signal {-p.returncode}")
     check(not list(target.iterdir()), "capture written through the link")
     check(not list(d.snap.glob("inbox/*")), "something was saved")
 
@@ -528,34 +530,53 @@ def wl_escape_discards(d):
     check(not list(d.snap.glob("inbox/*")) and not list(d.snap.glob("captures/*")), "files left")
 
 
+def run_one(name, factory, fn):
+    """Run one test on a fresh desktop. True if it passed."""
+    started, d = time.time(), None
+    try:
+        d = factory()
+        fn(d)
+        print(f"ok    {name} ({time.time() - started:.1f}s)", flush=True)
+        return True
+    except Exception as e:
+        print(f"FAIL  {name}: {e}", flush=True)
+        if not isinstance(e, AssertionError):
+            traceback.print_exc()
+        if d:
+            print("      " + "\n      ".join(d.log().splitlines()[-14:]))
+            for f in sorted(d.run.glob("*.log")):
+                tail = f.read_text(errors="replace").strip().splitlines()[-4:]
+                if tail:
+                    print(f"      [{f.name}] " + " | ".join(tail)[:500])
+            sys.stdout.flush()
+        return False
+    finally:
+        if d:
+            d.close()
+
+
 def main():
-    only = sys.argv[1:]
+    args = sys.argv[1:]
+    repeat = 1
+    if args[:1] == ["--repeat"]:
+        check(len(args) > 1 and args[1].isdigit() and int(args[1]) > 0, "--repeat needs a count")
+        repeat, args = int(args[1]), args[2:]
     OUT.mkdir(parents=True, exist_ok=True)
-    failed = 0
-    chosen = [t for t in TESTS if not only or any(o in t[0] for o in only)]
-    check(chosen, f"no test matches {only}")
-    for name, factory, fn in chosen:
-        started, d = time.time(), None
-        try:
-            d = factory()
-            fn(d)
-            print(f"ok    {name} ({time.time() - started:.1f}s)", flush=True)
-        except Exception as e:
-            failed += 1
-            print(f"FAIL  {name}: {e}", flush=True)
-            if not isinstance(e, AssertionError):
-                traceback.print_exc()
-            if d:
-                print("      " + "\n      ".join(d.log().splitlines()[-14:]))
-                for f in sorted(d.run.glob("*.log")):
-                    tail = f.read_text(errors="replace").strip().splitlines()[-4:]
-                    if tail:
-                        print(f"      [{f.name}] " + " | ".join(tail)[:500])
-                sys.stdout.flush()
-        finally:
-            if d:
-                d.close()
-    print(f"\n{len(chosen) - failed}/{len(chosen)} passed")
+    chosen = [t for t in TESTS if not args or any(o in t[0] for o in args)]
+    check(chosen, f"no test matches {args}")
+    # With --repeat, every round runs every chosen test, and all failures are
+    # counted: this is how to measure a failure that only happens sometimes.
+    runs = failed = 0
+    failures = {}
+    for _ in range(repeat):
+        for name, factory, fn in chosen:
+            runs += 1
+            if not run_one(name, factory, fn):
+                failed += 1
+                failures[name] = failures.get(name, 0) + 1
+    print(f"\n{runs - failed}/{runs} passed")
+    for name, n in sorted(failures.items()):
+        print(f"  {name}: failed {n} of {repeat}")
     return 1 if failed else 0
 
 
