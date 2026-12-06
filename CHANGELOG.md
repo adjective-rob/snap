@@ -4,6 +4,10 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-06
+
+A fix for the Linux crash on closing the overlay, and dependency updates that clear the open security advisories. macOS and Windows are still best effort: this release has not been opened on either, and it moves Tauri two minor versions.
+
 ### Fixed
 
 - Linux (X11): Snap occasionally crashed while the overlay was closing, after the annotation had been saved. Snap now ends the process as soon as its event loop finishes, without running exit handlers. In the test container the crash went from 5 in 800 quits to 0 in 1,600. ([#27](https://github.com/adjective-rob/snap/issues/27))
@@ -11,7 +15,8 @@ Notable changes to Snap. Format based on [Keep a Changelog](https://keepachangel
 ### Changed
 
 - Tauri 2.13 (from 2.11), with its newer GTK bindings; `gio` and `glib` move to 0.22 to match. This removes the `glib` and `rand` versions that had security advisories.
-- `png` 0.18, `dirs` 6 and `windows` 0.61.
+- `png` 0.18, `dirs` 7, `windows` 0.62 and `base64` 0.23.
+- End-to-end tests: `--repeat N` to measure a failure that only happens sometimes, a check that the webview's helper processes exit with the app, and no test ignores a crash.
 
 ## [0.2.0] - 2026-11-29
 
@@ -74,7 +79,8 @@ Prerelease. See the [release notes](https://github.com/adjective-rob/snap/releas
 
 First release. See the [release notes](https://github.com/adjective-rob/snap/releases/tag/v0.1.0).
 
-[Unreleased]: https://github.com/adjective-rob/snap/compare/v0.2.0...main
+[Unreleased]: https://github.com/adjective-rob/snap/compare/v0.2.1...main
+[0.2.1]: https://github.com/adjective-rob/snap/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/adjective-rob/snap/compare/v0.2.0-rc.2...v0.2.0
 [0.2.0-rc.2]: https://github.com/adjective-rob/snap/compare/v0.2.0-rc.1...v0.2.0-rc.2
 [0.2.0-rc.1]: https://github.com/adjective-rob/snap/compare/v0.1.0...v0.2.0-rc.1
